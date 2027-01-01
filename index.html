@@ -22,7 +22,7 @@ const T=THREE,R=(a,b)=>a+Math.random()*(b-a),$=i=>document.getElementById(i),V=(
 const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.6));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;document.body.prepend(ren.domElement);
 const sc=new T.Scene();sc.fog=new T.Fog(0xbcd3e0,30,160);const cam=new T.PerspectiveCamera(70,1,.05,500);cam.rotation.order='YXZ';
 const size=()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
-sc.add(new T.HemisphereLight(0xcfe6ff,0x55603a,1.5));const sun=new T.DirectionalLight(0xfff0d0,2.8);sun.position.set(14,22,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,bird:22,bottom:-22});sun.shadow.bias=-.0005;sc.add(sun);
+sc.add(new T.HemisphereLight(0xcfe6ff,0x55603a,1.5));const sun=new T.DirectionalLight(0xfff0d0,2.8);sun.position.set(14,22,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22});sun.shadow.bias=-.0005;sc.add(sun);
 // 空と雲
 const U={t:{value:0}};
 sc.add(new T.Mesh(new T.SphereGeometry(400,32,16),new T.ShaderMaterial({side:T.BackSide,fog:false,uniforms:U,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform float t;varying vec3 p;
@@ -84,7 +84,7 @@ setInterval(()=>{if(Math.random()<.5)return;const t=ac.currentTime,g=G(0),q=O('s
 function chime(){[784,988,1175,1568].forEach((f,i)=>{const q=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.07;q.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);q.connect(g);g.connect(ac.destination);q.start(t);q.stop(t+.6)})}
 // 操作
 let yaw=0,pitch=-.55,mx=0,my=0,gas=false,space=false,run=false,time=0;const pos=V(0,1.55,6),keys={},look=new Map();let stickId=null;
-const stick=$('stick'),knob=$('knob');function mv(e){const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-55)/45,y=(e.clientY-r.bird-55)/45,l=Math.max(1,Math.hypot(x,y));mx=x/l;my=y/l;knob.style.transform=`translate(${mx*35}px,${my*35}px)`}
+const stick=$('stick'),knob=$('knob');function mv(e){const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-55)/45,y=(e.clientY-r.top-55)/45,l=Math.max(1,Math.hypot(x,y));mx=x/l;my=y/l;knob.style.transform=`translate(${mx*35}px,${my*35}px)`}
 addEventListener('pointerdown',e=>{if(!run||e.target.id=='fin')return;if(stick.contains(e.target)){stickId=e.pointerId;mv(e)}else{const g=e.target.id=='gas'||e.pointerType=='mouse';look.set(e.pointerId,{x:e.clientX,y:e.clientY,g})}});
 addEventListener('pointermove',e=>{if(e.pointerId===stickId)mv(e);const p=look.get(e.pointerId);if(p){yaw-=(e.clientX-p.x)*.006;pitch=Math.max(-1.1,Math.min(.5,pitch-(e.clientY-p.y)*.004));p.x=e.clientX;p.y=e.clientY}});
 const up=e=>{look.delete(e.pointerId);if(e.pointerId===stickId){stickId=null;mx=my=0;knob.style.transform=''}};addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('contextmenu',e=>e.preventDefault());
